@@ -70,3 +70,164 @@
 })();
 </script>
 </body></html>
+<style>
+  /* Thanh công cụ nổi gọn cho bản nâng cấp 0.2 */
+  #pita-v2-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    justify-content: center;
+  }
+  #pita-v2-bar button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #8b5cf6;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #pita-v2-overlay {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    background: rgba(15, 10, 28, 0.92);
+    border: 1px solid #8b5cf6;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+    z-index: 9999;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+  #pita-v2-current {
+    font-size: 18px;
+    font-weight: 700;
+    color: #facc15;
+    min-height: 24px;
+  }
+  #pita-v2-next {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 4px;
+    min-height: 18px;
+  }
+</style>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'pita_karaoke_v2_data';
+
+  // 1. Tạo thanh nút chức năng & khung chữ nổi tự chạy
+  const bar = document.createElement('div');
+  bar.id = 'pita-v2-bar';
+  bar.innerHTML = `
+    <button type="button" id="pita-auto-time">Tự chia thời gian đều</button>
+    <button type="button" id="pita-save-now">Lưu nháp</button>
+    <button type="button" id="pita-clear-draft">Xóa nháp</button>
+  `;
+  const targetTextarea = document.querySelector('textarea');
+  if (targetTextarea && targetTextarea.parentElement) {
+    targetTextarea.parentElement.appendChild(bar);
+  } else {
+    document.body.appendChild(bar);
+  }
+
+  const overlay = document.createElement('div');
+  overlay.id = 'pita-v2-overlay';
+  overlay.innerHTML = `
+    <div id="pita-v2-current">Chọn nhạc và bấm Phát để chạy karaoke</div>
+    <div id="pita-v2-next"></div>
+  `;
+  document.body.appendChild(overlay);
+
+  const elCurrent = document.getElementById('pita-v2-current');
+  const elNext = document.getElementById('pita-v2-next');
+
+  // Bộ nhớ mốc thời gian tạm cho chế độ tự chia đều
+  let autoLines = []; // [{ time: seconds, text: string }]
+
+  // 2. Lưu & khôi phục lời bài hát bằng localStorage
+  function saveDraft() {
+    const data = {
+      lyrics: targetTextarea ? targetTextarea.value : '',
+      autoLines
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function loadDraft() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (targetTextarea && data.lyrics) {
+        targetTextarea.value = data.lyrics;
+      }
+      if (Array.isArray(data.autoLines)) {
+        autoLines = data.autoLines;
+      }
+    } catch (e) {}
+  }
+
+  loadDraft();
+  if (targetTextarea) {
+    targetTextarea.addEventListener('input', saveDraft);
+  }
+
+  document.getElementById('pita-save-now').onclick = () => {
+    saveDraft();
+    alert('Đã lưu nháp lời và mốc thời gian trên trình duyệt!');
+  };
+
+  document.getElementById('pita-clear-draft').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    autoLines = [];
+    elCurrent.textContent = 'Đã xóa nháp.';
+    elNext.textContent = '';
+  };
+
+  // 3. Tự động chia đều thời gian theo độ dài bài nhạc (để xem trước nhanh)
+  document.getElementById('pita-auto-time').onclick = () => {
+    const audio = document.querySelector('audio');
+    if (!audio || !audio.duration || isNaN(audio.duration)) {
+      alert('Hãy chọn file MP3/Audio trước để lấy tổng độ dài bài.');
+      return;
+    }
+    const text = targetTextarea ? targetTextarea.value : '';
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) {
+      alert('Hãy dán lời bài hát vào ô nhập lời trước.');
+      return;
+    }
+    const step = audio.duration / lines.length;
+    autoLines = lines.map((line, i) => ({
+      time: i * step,
+      text: line
+    }));
+    saveDraft();
+    alert('Đã tự chia đều ' + lines.length + ' câu. Bấm Phát để xem chữ tự chạy!');
+  };
+
+  // 4. Vòng lặp tự chạy chữ karaoke theo audio.currentTime
+  function syncKaraoke() {
+    const audio = document.querySelector('audio');
+    if (audio && !audio.paused && autoLines.length > 0) {
+      const now = audio.currentTime;
+      let idx = -1;
+      for (let i = 0; i < autoLines.length; i++) {
+        if (now >= autoLines[i].time) idx = i;
+        else break;
+      }
+      if (idx >= 0) {
+        elCurrent.textContent = autoLines[idx].text;
+        elNext.textContent = autoLines[idx + 1] ? autoLines[idx + 1].text : '';
+      }
+    }
+    requestAnimationFrame(syncKaraoke);
+  }
+  requestAnimationFrame(syncKaraoke);
+})();
+</script>
