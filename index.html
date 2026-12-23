@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100d18"><meta name="description" content="PITA MV KARAOKE - công cụ căn lời karaoke trên điện thoại">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+  <title>PITA MV KARAOKE | PITA STUDIO</title>
+  <style>
+    :root{color-scheme:dark;--bg:#100d18;--panel:#1b1625;--panel2:#241d31;--line:#393047;--text:#f7f2ff;--muted:#b7aebe;--accent:#bd91ff;--gold:#ffd477;--green:#7ee0b1}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#39244f 0,transparent 48%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    header{padding:18px 16px 12px;text-align:center;border-bottom:1px solid #30263b;background:#100d18dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+    .brand{font-weight:900;letter-spacing:2px;font-size:22px}.brand span{color:var(--accent)}.sub{font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:3px}
+    main{width:min(920px,100%);margin:auto;padding:14px 12px 42px;display:grid;gap:13px}.card{background:linear-gradient(145deg,#211a2d,#171320);border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 8px 26px #0003}.section-title{font-weight:800;margin:0 0 11px;font-size:15px;display:flex;align-items:center;gap:8px}.muted{color:var(--muted);font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:1px solid #554465;background:#30243d;color:var(--text);border-radius:11px;padding:10px 13px;font-weight:700;font-size:13px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#a66cf0,#7543bd);border-color:#b88af2}.btn.gold{background:#44351e;border-color:#80612d;color:#ffe2a2}.btn:disabled{opacity:.4;cursor:not-allowed}input[type=file]{display:none}.filelabel{display:inline-flex;align-items:center;gap:7px}
+    .track{font-size:13px;color:var(--muted);margin:9px 0 0;overflow-wrap:anywhere}audio{width:100%;margin-top:10px;height:40px;accent-color:var(--accent)}
+    textarea{width:100%;min-height:140px;resize:vertical;background:#100d18;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:14px/1.7 inherit;outline:none}textarea:focus,input:focus{border-color:var(--accent)}
+    .line-list{display:grid;gap:7px;max-height:370px;overflow:auto;margin-top:10px}.lyric{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#17121f;border:1px solid #332a3e;border-radius:10px;padding:9px}.lyric.active{border-color:var(--gold);background:#332817}.lyric-text{font-size:13px;line-height:1.4}.stamp{font-variant-numeric:tabular-nums;color:var(--gold);font-size:12px;white-space:nowrap}.lyric button{padding:7px 9px;font-size:11px}
+    .stage{min-height:190px;border-radius:14px;background:linear-gradient(135deg,#251c35,#100d18);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative;overflow:hidden;background-size:cover;background-position:center}.stage:before{content:"";position:absolute;inset:0;background:#08060bb8}.stage-content{position:relative;text-shadow:0 2px 8px #000;font-weight:850;font-size:clamp(20px,5vw,32px);line-height:1.45}.stage-small{font-size:11px;letter-spacing:3px;color:#d5c5e5;margin-bottom:10px}
+    .timebar{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;margin-top:8px}.range{width:100%;accent-color:var(--accent)}.tip{background:#211b29;border-left:3px solid var(--accent);padding:10px 11px;border-radius:7px;color:#d8cde2;font-size:12px;line-height:1.5}.footer{text-align:center;color:#83798e;font-size:11px;padding:5px}
+    @media(min-width:760px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.line-list{max-height:440px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">PITA <span>MV KARAOKE</span></div><div class="sub">PITA STUDIO · SING WITH FEELING</div></header>
+<main>
+  <section class="card wide">
+    <h2 class="section-title">🎵 1. Tải nhạc</h2>
+    <div class="row"><label class="btn primary filelabel">＋ Chọn file MP3 / Audio<input id="audioFile" type="file" accept="audio/*"></label><span class="muted">Tệp được mở trực tiếp trên thiết bị</span></div>
+    <div id="trackName" class="track">Chưa chọn bài hát.</div><audio id="audio" controls preload="metadata"></audio>
+    <div class="timebar"><span id="currentTime">00:00.00</span><span id="duration">00:00.00</span></div><input id="seek" class="range" type="range" min="0" max="1000" value="0">
+    <div class="row" style="margin-top:8px"><button class="btn" id="playBtn">▶ Phát</button><button class="btn" id="pauseBtn">Ⅱ Tạm dừng</button><button class="btn" id="backBtn">↶ -5 giây</button><button class="btn" id="forwardBtn">+5 giây ↷</button></div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">📝 2. Nhập lời bài hát</h2>
+    <textarea id="lyricsInput" placeholder="Dán lời bài hát vào đây...&#10;Mỗi câu đặt trên một dòng.&#10;&#10;Ví dụ:&#10;Ngày mình yêu nhau&#10;Anh cứ nghĩ là mình sẽ hạnh phúc"></textarea>
+    <div class="row" style="margin-top:9px"><button class="btn primary" id="makeLines">Tạo danh sách câu</button><label class="btn filelabel">Nhập file LRC<input id="lrcFile" type="file" accept=".lrc,.txt,text/plain"></label></div>
+    <p class="muted">Bạn có thể chỉnh lời trước khi tạo danh sách. Thời gian từng câu sẽ do bạn căn theo bản thu thực tế.</p>
+  </section>
+  <section class="card">
+    <h2 class="section-title">🎤 3. Căn lời theo giọng hát</h2>
+    <div class="tip">Phát nhạc. Khi nghe đến câu đang hiển thị, nhấn “Gắn thời gian câu đang chọn”. Lặp lại cho từng câu để căn theo giọng hát thực tế, không chia đều theo độ dài bài.</div>
+    <div class="row" style="margin-top:11px"><button class="btn gold" id="stampBtn">⏱ Gắn thời gian câu đang chọn</button><button class="btn" id="nextBtn">Câu tiếp theo →</button></div>
+    <div id="lineList" class="line-list"><div class="muted">Chưa có câu lời. Hãy nhập lời và chọn “Tạo danh sách câu”.</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="clearTimes">Xóa thời gian</button><button class="btn primary" id="exportLrc">↓ Xuất file LRC</button></div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">✨ 4. Xem trước karaoke</h2>
+    <div class="stage" id="stage"><div class="stage-content"><div class="stage-small">PITA CHILL · KARAOKE</div><div id="stageLyric">Lời bài hát sẽ hiển thị tại đây</div></div></div>
+    <div class="row" style="margin-top:10px"><label class="btn filelabel">＋ Chọn ảnh nền<input id="bgFile" type="file" accept="image/*"></label><button class="btn" id="clearBg">Bỏ ảnh nền</button></div>
+    <p class="muted">Bản hiện tại xem trước karaoke và xuất LRC. Xuất video MP4, tách Beat/Vocal và tự động nhận diện giọng hát sẽ được tích hợp ở các phiên bản tiếp theo.</p>
+  </section>
+  <div class="footer wide">PITA MV KARAOKE · PITA STUDIO · Bản web thử nghiệm 0.1</div>
+</main>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), audio=$('audio');let lines=[],selected=0,bgUrl='';
+ const fmt=s=>{s=Math.max(0,Number(s)||0);let m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,'0')+':'+sec.toFixed(2).padStart(5,'0')};
+ const parseTime=t=>{const m=t.match(/\[(\d{2}):(\d{2})(?:\.(\d{1,3}))?\]/);return m?+m[1]*60 + +m[2] + +(m[3]||'0')/Math.pow(10,(m[3]||'0').length):null};
+ function render(){const box=$('lineList');box.innerHTML='';if(!lines.length){box.innerHTML='<div class="muted">Chưa có câu lời.</div>';return}lines.forEach((l,i)=>{let d=document.createElement('div');d.className='lyric'+(i===selected?' active':'');let t=document.createElement('div');t.className='lyric-text';t.textContent=(i+1)+'. '+l.text;let right=document.createElement('div');right.style.display='flex';right.style.alignItems='center';right.style.gap='6px';let s=document.createElement('span');s.className='stamp';s.textContent=l.time==null?'--:--':fmt(l.time);let b=document.createElement('button');b.className='btn';b.textContent='Chọn';b.onclick=()=>{selected=i;render();updateStage()};right.append(s,b);d.append(t,right);box.append(d)});}
+ function updateStage(){let now=audio.currentTime||0,idx=-1;for(let i=0;i<lines.length;i++){if(lines[i].time!=null&&lines[i].time<=now)idx=i;else if(lines[i].time!=null&&lines[i].time>now)break}if(idx>=0){$('stageLyric').textContent=lines[idx].text;selected=idx;render()}else $('stageLyric').textContent='PITA CHILL · KARAOKE';}
+ $('audioFile').onchange=e=>{let f=e.target.files[0];if(!f)return;audio.src=URL.createObjectURL(f);$('trackName').textContent='Đang chọn: '+f.name;audio.load()};
+ $('playBtn').onclick=()=>audio.play();$('pauseBtn').onclick=()=>audio.pause();$('backBtn').onclick=()=>audio.currentTime=Math.max(0,audio.currentTime-5);$('forwardBtn').onclick=()=>audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+5);
+ audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('seek').value=audio.duration?audio.currentTime/audio.duration*1000:0;updateStage()};audio.onloadedmetadata=()=>{$('duration').textContent=fmt(audio.duration)};$('seek').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration};
+ $('makeLines').onclick=()=>{lines=$('lyricsInput').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(text=>({text,time:null}));selected=0;render();$('stageLyric').textContent=lines[0]?.text||'Lời bài hát sẽ hiển thị tại đây'};
+ $('stampBtn').onclick=()=>{if(!lines.length)return alert('Bạn hãy nhập lời và tạo danh sách câu trước.');lines[selected].time=audio.currentTime||0;render();updateStage();if(selected<lines.length-1)selected++};$('nextBtn').onclick=()=>{if(lines.length){selected=Math.min(lines.length-1,selected+1);render();$('stageLyric').textContent=lines[selected].text}};
+ $('clearTimes').onclick=()=>{lines.forEach(l=>l.time=null);selected=0;render();updateStage()};
+ $('exportLrc').onclick=()=>{if(!lines.length)return alert('Chưa có lời để xuất.');let sorted=lines.filter(l=>l.time!=null).map(l=>({...l})).sort((a,b)=>a.time-b.time);if(!sorted.length)return alert('Bạn cần gắn thời gian cho ít nhất một câu.');let out=sorted.map(l=>{let mm=Math.floor(l.time/60),ss=(l.time%60).toFixed(2).padStart(5,'0');return '['+String(mm).padStart(2,'0')+':'+ss+']'+l.text}).join('\n');let blob=new Blob([out],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PITA_KARAOKE.lrc';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+ $('lrcFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;let txt=await f.text(),arr=[];txt.split(/\r?\n/).forEach(row=>{let t=parseTime(row);let text=row.replace(/^\[\d{2}:\d{2}(?:\.\d{1,3})?\]/,'').trim();if(t!==null&&text)arr.push({text,time:t})});lines=arr.sort((a,b)=>a.time-b.time);$('lyricsInput').value=lines.map(l=>l.text).join('\n');selected=0;render();updateStage()};
+ $('bgFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(f);$('stage').style.backgroundImage=`url("${bgUrl}")`};$('clearBg').onclick=()=>{$('stage').style.backgroundImage='';if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=''};
+ if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>
